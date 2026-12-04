@@ -3,7 +3,7 @@ name = "xmip-core-message-json"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-message-json"
+repository = "https://github.com/xmip-io/xmip-core-message-json"
 description = "JSON shape: one well-formed document as one part, its top-level type key as the announced type. A xmip-core-message technology."
 publish.workspace = true
 
