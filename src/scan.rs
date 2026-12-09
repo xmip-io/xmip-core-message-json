@@ -19,7 +19,7 @@ const DEEPEST: usize = 512;
 ///
 /// # Errors
 /// The reason and the byte at which the bytes stopped being a document.
-pub fn document(bytes: &[u8]) -> Result<Option<String>, Stop> {
+pub(crate) fn document(bytes: &[u8]) -> Result<Option<String>, Stop> {
     let mut scan = Cursor::new(bytes);
     scan.skip_whitespace();
     let announced = value(&mut scan, 0)?;
@@ -186,7 +186,7 @@ fn decode(raw: &[u8]) -> String {
             b'r' => text.push('\r'),
             b't' => text.push('\t'),
             b'u' => {
-                let code = std::str::from_utf8(raw.get(at..at + 4).unwrap_or(b""))
+                let code = str::from_utf8(raw.get(at..at + 4).unwrap_or(b""))
                     .ok()
                     .and_then(|hex| u32::from_str_radix(hex, 16).ok())
                     .and_then(char::from_u32)
