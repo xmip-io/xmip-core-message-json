@@ -43,11 +43,9 @@ impl Shape for Json {
         let bytes = message::loaded(self.technology(), stream)?;
         let message_type =
             scan::document(bytes).map_err(|stop| ShapeError::refused("json", stop))?;
-        let media = stream
-            .media_type()
-            .map_or_else(|| "application/json".to_string(), str::to_string);
+        let media = stream.media_type().unwrap_or("application/json");
         Ok(Shaped {
-            parts: vec![Part::new(None, bytes, Some(media))],
+            parts: vec![Part::new(None, bytes, Some(media.to_owned()))],
             message_type,
         })
     }
@@ -139,10 +137,7 @@ mod tests {
         assert_eq!(by_media.map(Shape::technology), Some("json"));
         let by_look = message::choose(&shapes, &stream(b"{}", None)).expect("held");
         assert_eq!(by_look.map(Shape::technology), Some("json"));
-        assert!(
-            message::choose(&shapes, &stream(b"plain", None))
-                .expect("held")
-                .is_none()
-        );
+        let nothing = message::choose(&shapes, &stream(b"plain", None)).expect("held");
+        assert_eq!(nothing.map(Shape::technology), None);
     }
 }
