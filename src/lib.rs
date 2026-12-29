@@ -32,7 +32,7 @@ impl Shape for Json {
     }
 
     fn media_types(&self) -> &'static [&'static str] {
-        &["application/json", "text/json"]
+        &[codec::mime::JSON, "text/json"]
     }
 
     fn recognizes(&self, bytes: &[u8]) -> bool {
@@ -43,7 +43,7 @@ impl Shape for Json {
         let bytes = message::loaded(self.technology(), stream)?;
         let message_type =
             scan::document(bytes).map_err(|stop| ShapeError::refused("json", stop))?;
-        let media = stream.media_type().unwrap_or("application/json");
+        let media = stream.media_type().unwrap_or(codec::mime::JSON);
         Ok(Shaped {
             parts: vec![Part::new(None, bytes, Some(media.to_owned()))],
             message_type,
@@ -57,7 +57,11 @@ mod tests {
     use xcore::StreamId;
 
     fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(StreamId::new(1), bytes.to_vec(), media.map(str::to_string))
+        Stream::new(
+            StreamId::new(1),
+            bytes.to_vec(),
+            media.map(xcore::Word::given),
+        )
     }
 
     #[test]
@@ -68,7 +72,7 @@ mod tests {
         assert_eq!(shaped.parts[0].bytes, text);
         assert_eq!(
             shaped.parts[0].media_type.as_deref(),
-            Some("application/json")
+            Some(codec::mime::JSON)
         );
         assert_eq!(shaped.message_type.as_deref(), Some("order"));
 
@@ -121,7 +125,7 @@ mod tests {
     #[test]
     fn the_shape_claims_json_and_recognizes_a_leading_brace_or_bracket() {
         assert_eq!(Json.technology(), "json");
-        assert_eq!(Json.media_types(), &["application/json", "text/json"]);
+        assert_eq!(Json.media_types(), &[codec::mime::JSON, "text/json"]);
         assert!(Json.recognizes(b"  \n{"));
         assert!(Json.recognizes(b"[1]"));
         assert!(!Json.recognizes(b"7"));
@@ -133,7 +137,7 @@ mod tests {
     fn choose_picks_json_by_media_type_and_by_look() {
         let shapes: [&dyn Shape; 1] = [&Json];
         let by_media =
-            message::choose(&shapes, &stream(b"x", Some("application/json"))).expect("held");
+            message::choose(&shapes, &stream(b"x", Some(codec::mime::JSON))).expect("held");
         assert_eq!(by_media.map(Shape::technology), Some("json"));
         let by_look = message::choose(&shapes, &stream(b"{}", None)).expect("held");
         assert_eq!(by_look.map(Shape::technology), Some("json"));
