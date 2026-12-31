@@ -12,7 +12,7 @@
 mod scan;
 
 use message::{Part, Shape, ShapeError, Shaped};
-use stream::Stream;
+use stream::XmipStream;
 
 /// The JSON shape.
 #[derive(Clone, Copy, Debug, Default)]
@@ -39,7 +39,7 @@ impl Shape for Json {
         matches!(first_significant(bytes), Some(b'{' | b'['))
     }
 
-    fn shape(&self, stream: &Stream) -> Result<Shaped, ShapeError> {
+    fn shape(&self, stream: &XmipStream) -> Result<Shaped, ShapeError> {
         let bytes = message::loaded(self.technology(), stream)?;
         let message_type =
             scan::document(bytes).map_err(|stop| ShapeError::refused("json", stop))?;
@@ -54,11 +54,11 @@ impl Shape for Json {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xcore::StreamId;
+    use xcore::XmipStreamId;
 
-    fn stream(bytes: &[u8], media: Option<&str>) -> Stream {
-        Stream::new(
-            StreamId::new(1),
+    fn stream(bytes: &[u8], media: Option<&str>) -> XmipStream {
+        XmipStream::new(
+            XmipStreamId::new(1),
             bytes.to_vec(),
             media.map(xcore::Word::given),
         )
